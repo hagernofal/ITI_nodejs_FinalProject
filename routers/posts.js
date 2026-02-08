@@ -5,6 +5,7 @@ const postsController = require("../controllers/posts");
 const schemas = require("../schemas");
 const validate = require("../middlewares/validate");
 const authenticate = require("../middlewares/authenticate");
+const restrictTo = require("../middlewares/restrictTo");
 
 router.use(authenticate);
 

@@ -17,6 +17,16 @@ const postSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-postSchema.index({ title:1 }, { unique: true });
+postSchema.methods.incrementLikes = async function() {
+    this.likes += 1;
+    await this.save();
+};
 
+
+postSchema.methods.decrementLikes = async function() {
+    if (this.likes > 0) this.likes -= 1;
+    await this.save();
+};
+
+postSchema.index({ title:1 }, { unique: true });
 module.exports = mongoose.model("Post", postSchema);

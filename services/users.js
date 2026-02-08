@@ -93,5 +93,10 @@ const deleteUserById = async (id) => {
     return deletedUser;
 }
 
+const getUserByEmail = async (email) => {
+    const user = await User.findOne({ email });
+    if (!user) throw new APIError("User not found", 404);
+    return user;
+};
 
-module.exports = { signUp, signIn,getAllUsers, getUserById, updateUserById, deleteUserById };
+module.exports = { signUp, signIn,getAllUsers, getUserById, updateUserById, deleteUserById,  getUserByEmail };

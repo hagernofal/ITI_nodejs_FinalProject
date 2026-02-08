@@ -60,6 +60,7 @@
     });
 
     module.exports = {
-    bodySchema,
-    paramsSchema,
-    };
+    body: bodySchema,
+    params: paramsSchema
+};
+

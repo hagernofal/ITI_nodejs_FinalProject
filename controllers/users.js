@@ -1,9 +1,20 @@
-const UserService = require('../services/users');
+const crypto = require("crypto");
+const bcrypt = require("bcrypt");
+const PasswordResetService = require("../services/passwordReset");
+const User = require('../models/users');
+const UserService = require('../services/users'); 
+const EmailService = require('../services/email');
 const APIError = require('../utils/APIError');
+
 
 const signUp = async (req, res) => {
     const user = await UserService.signUp(req.body);
-    res.status(201).json({ message: "User created successfully", data: user })
+    await EmailService.sendWelcomeEmail(user);
+
+    res.status(201).json({
+        message: "User created successfully",
+        data: user
+    });
 }
 
 const signIn = async (req, res) => {
@@ -45,4 +56,86 @@ const deleteUserById = async (req, res) => {
     res.status(200).json({ message: "User deleted successfully" })
 }
 
-module.exports = { signUp, signIn, getAllUsers, getUserById, updateUserById, deleteUserById };
+
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+  const user = await UserService.getUserByEmail(email);
+  if (!user) return res.status(404).json({ message: "User not found" });
+
+  const token = PasswordResetService.generateResetToken();
+  await PasswordResetService.saveResetToken(user._id, token);
+
+  const resetLink = `${process.env.FRONTEND_URL}/reset-password.html?token=${token}`;
+  await EmailService.sendPasswordResetEmail(user, token);
+
+  res.status(200).json({ message: "Password reset email sent" });
+};
+
+
+const resetPassword = async (req, res) => {
+  try {
+    const { newPassword, repeatPassword } = req.body;
+    const token = req.query.token;
+
+    if (!token) {
+      throw new APIError("Token is required", 400);
+    }
+
+    if (!newPassword || !repeatPassword) {
+      throw new APIError("Both passwords are required", 400);
+    }
+
+    if (newPassword !== repeatPassword) {
+      throw new APIError("Passwords do not match", 400);
+    }
+
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      throw new APIError("Invalid or expired token", 400);
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+
+    await user.save();
+
+    await EmailService.sendPasswordResetConfirmation(user);
+
+    res.status(200).json({ message: "Password reset successfully" });
+  } catch (err) {
+    console.error(err);
+    if (err instanceof APIError) {
+      res.status(err.statusCode).json({ message: err.message });
+    } else {
+      res.status(500).json({ message: "Internal server error" });
+    }
+  }
+};
+
+
+const changePassword = async (req, res) => {
+  const user = req.user;
+  const { currentPassword, newPassword, repeatPassword } = req.body;
+
+  if (newPassword !== repeatPassword) return res.status(400).json({ message: "Passwords do not match" });
+
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  if (!isMatch) return res.status(400).json({ message: "Current password incorrect" });
+
+  user.password = await bcrypt.hash(newPassword, 10);
+  await user.save();
+
+  res.status(200).json({ message: "Password changed successfully" });
+};
+
+module.exports = { signUp, signIn, getAllUsers, getUserById, updateUserById, deleteUserById, forgotPassword, resetPassword, changePassword };

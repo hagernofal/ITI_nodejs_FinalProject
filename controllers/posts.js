@@ -35,6 +35,9 @@ const getPostById = async (req, res) => {
 // update
 const updatePostById = async (req, res) => {
     const { id } = req.params;
+    if (!req.body || Object.keys(req.body).length === 0) {
+        throw new APIError("At least one field must be provided for update", 400);
+    }
     const post = await PostService.updatePostById(id, req.body, req.user.userId);
 
     if (!post) {

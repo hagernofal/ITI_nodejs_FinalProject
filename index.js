@@ -7,10 +7,14 @@ const {xss} = require('express-xss-sanitizer');
 var hpp = require('hpp');
 require('dotenv').config();
 
+
+
 const rateLimiter = require('./middlewares/rateLimiter');
 const userRouter = require('./routers/users');
 const postRoutes = require("./routers/posts");
+const commentRoutes = require("./routers/comments");
 const donationRoutes = require("./routers/donation");
+const likeRoutes = require("./routers/likes");
 const errorHandler = require('./middlewares/errorHandler');
 
 
@@ -24,12 +28,15 @@ app.use(sanitizeMongoInput);
 app.use(xss());
 app.use(hpp());
 app.use(rateLimiter);
+app.use(express.static("public"));
 
 
 
 app.use('/users', userRouter);
 app.use("/posts", postRoutes); 
 app.use("/donation", donationRoutes);
+app.use("/comments", commentRoutes);
+app.use("/likes", likeRoutes);
 
 app.use(errorHandler);
 

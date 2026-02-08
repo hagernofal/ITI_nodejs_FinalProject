@@ -50,5 +50,6 @@ const schema = Joi.object({
       "number.min": "Likes cannot be negative",
     }),
 });
-
-module.exports = schema;
+module.exports = {
+  body: schema
+};

@@ -66,7 +66,8 @@ const deletePostById = async (id, userId) => {
         throw new APIError("Forbidden: You are not the owner", 403);
     }
 
-    await post.remove();
+    await Post.findByIdAndDelete(id);
+
     return post;
 };
 

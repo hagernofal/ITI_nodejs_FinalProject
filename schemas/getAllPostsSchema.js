@@ -21,5 +21,6 @@ const schema = Joi.object({
 })
 
   .options({ convert: true }); 
-
-module.exports = schema;
+module.exports = {
+  query: schema
+};
