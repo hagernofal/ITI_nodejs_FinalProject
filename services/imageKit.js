@@ -7,7 +7,6 @@ const imagekit = new ImageKit({
   urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT
 });
 
-// رفع الصورة مع ضغطها
 const uploadImage = async (file, folder, fileName) => {
   const buffer = await sharp(file.buffer)
     .resize({ width: 1024 })
@@ -23,15 +22,13 @@ const uploadImage = async (file, folder, fileName) => {
     useUniqueFileName: true
   });
 
-  return result; // result.url و result.filePath موجودين
+  return result; 
 };
 
-// حذف الصورة
 const deleteImage = async (fileId) => {
   return await imagekit.files.delete(fileId);
 };
 
-// تحويل filePath ل URL مع Transformations
 const getImageUrl = ({ path, transformations = [] }) => {
   return `${process.env.IMAGEKIT_URL_ENDPOINT}${path}?tr=${transformations.map(t => `w-${t.width},h-${t.height},c-${t.crop}`).join(":")}`;
 };

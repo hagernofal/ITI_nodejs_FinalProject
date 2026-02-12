@@ -37,7 +37,7 @@ const sendEmail = async (to, subject, html) => {
   });
 };
 
-// welcome
+
 const sendWelcomeEmail = async user => {
   const html = loadTemplate("welcome.html", {
     name: user.name,
@@ -46,7 +46,7 @@ const sendWelcomeEmail = async user => {
   await sendEmail(user.email, "Welcome 🎉", html);
 };
 
-// password reset
+
 const sendPasswordResetEmail = async (user, token) => {
   const resetLink = `${process.env.FRONTEND_URL}/reset-password.html?token=${encodeURIComponent(token)}`;
 
@@ -58,7 +58,6 @@ const sendPasswordResetEmail = async (user, token) => {
   await sendEmail(user.email, "Reset Password", html);
 };
 
-// reset confirmation
 const sendPasswordResetConfirmation = async user => {
   const html = loadTemplate("passwordResetConfirmation.html", {
     name: user.name,
@@ -67,7 +66,6 @@ const sendPasswordResetConfirmation = async user => {
   await sendEmail(user.email, "Password Updated", html);
 };
 
-// comment notification
 const sendCommentNotification = async (postAuthor, commenter, post, comment) => {
   const html = loadTemplate("commentNotification.html", {
     authorName: postAuthor.name,
@@ -79,7 +77,6 @@ const sendCommentNotification = async (postAuthor, commenter, post, comment) => 
   await sendEmail(postAuthor.email, "New Comment", html);
 };
 
-// reply notification
 const sendReplyNotification = async (commentAuthor, replier, comment, reply) => {
   const html = loadTemplate("replyNotification.html", {
     authorName: commentAuthor.name,

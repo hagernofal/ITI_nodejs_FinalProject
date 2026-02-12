@@ -28,7 +28,7 @@ app.use(sanitizeMongoInput);
 app.use(xss());
 app.use(hpp());
 app.use(rateLimiter);
-//p.use(express.static("public"));
+app.use(express.static("public"));
 
 
 

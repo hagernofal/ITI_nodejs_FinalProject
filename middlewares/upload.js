@@ -11,7 +11,7 @@ const createFilter = (types) => {
   };
 };
 
-//Profile picture
+
 const uploadProfile = multer({
   storage,
   limits: { fileSize: 2 * 1024 * 1024 },
@@ -21,7 +21,7 @@ const uploadProfile = multer({
   ])
 }).single("image");
 
-//Post images
+
 const uploadPostImages = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -32,7 +32,7 @@ const uploadPostImages = multer({
   ])
 }).array("images", 5);
 
-//middleware for multer
+
 const multerErrorHandler = (err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     return res.status(400).json({ message: err.message });

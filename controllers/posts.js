@@ -4,7 +4,7 @@ const APIError = require("../utils/APIError");
 const { uploadImage, deleteImage, getImageUrl } = require("../services/imageKit");
 
 const sharp = require("sharp");
-// create
+
 const createPost = async (req, res) => {
     const { title, content, author } = req.body;
 
@@ -16,13 +16,12 @@ const createPost = async (req, res) => {
     res.status(201).json(post);
 };
 
-// get all
+
 const getAllPosts = async (req, res) => {
     const result = await PostService.getAllPosts(req.query, req.user.userId);
     res.json(result);
 };
 
-// get by id
 const getPostById = async (req, res) => {
     const { id } = req.params;
 
@@ -35,7 +34,6 @@ const getPostById = async (req, res) => {
     res.status(200).json({ message: "Post retrieved successfully", post });
 };
 
-// update
 const updatePostById = async (req, res) => {
     const { id } = req.params;
     if (!req.body || Object.keys(req.body).length === 0) {
@@ -50,7 +48,6 @@ const updatePostById = async (req, res) => {
     res.status(200).json({ message: "Post updated successfully", post });
 };
 
-// delete
 const deletePostById = async (req, res) => {
     const { id } = req.params;
     const post = await PostService.deletePostById(id, req.user.userId);

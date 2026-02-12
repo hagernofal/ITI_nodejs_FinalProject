@@ -2,13 +2,12 @@ const Comment = require("../models/comments");
 const Post = require("../models/posts");
 const APIError = require("../utils/APIError");
 
-// Create comment or reply
+
 const createComment = async (data, userId) => {
   const comment = await Comment.create({ ...data, userId });
   return comment;
 };
 
-// Get all comments with pagination
 const getAllComments = async ({ page = 1, limit = 10, postId }, userId) => {
   const skip = (page - 1) * limit;
   const filter = postId ? { postId } : {};
@@ -32,7 +31,6 @@ const getAllComments = async ({ page = 1, limit = 10, postId }, userId) => {
   };
 };
 
-// Get comment by id
 const getCommentById = async (id, userId) => {
   const comment = await Comment.findById(id).populate("userId", "name email").lean();
   if (!comment) return null;
@@ -41,7 +39,6 @@ const getCommentById = async (id, userId) => {
   return comment;
 };
 
-// Update comment (author only)
 const updateCommentById = async (id, data, userId) => {
   const comment = await Comment.findById(id);
   if (!comment) return null;
@@ -54,7 +51,6 @@ const updateCommentById = async (id, data, userId) => {
   return comment;
 };
 
-// Delete comment (author or post author)
 const deleteCommentById = async (id, userId) => {
   const comment = await Comment.findById(id).populate("postId");
   if (!comment) return null;
@@ -69,7 +65,6 @@ const deleteCommentById = async (id, userId) => {
   return comment;
 };
 
-// Get comments by post
 const getCommentsByPost = async (postId, userId) => {
   const comments = await Comment.find({ postId })
     .populate("userId", "name email")

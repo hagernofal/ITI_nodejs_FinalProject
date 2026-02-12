@@ -148,7 +148,6 @@ const uploadProfilePicture = async (req, res) => {
     await deleteImage(user.profilePicture.fileId);
   }
 
-  // ضغط الصورة قبل الرفع
   const compressedBuffer = await sharp(req.file.buffer)
     .resize(500, 500, { fit: "inside" })
     .webp({ quality: 80 })
@@ -160,7 +159,6 @@ const uploadProfilePicture = async (req, res) => {
     `user_${req.user.userId}_${Date.now()}`
   );
 
-  // thumbnail باستخدام ImageKit transformations
   const uploadedImage = {
     full: result.url,
     thumb: getImageUrl({
