@@ -5,7 +5,9 @@ const User = require('../models/users');
 const UserService = require('../services/users'); 
 const EmailService = require('../services/email');
 const APIError = require('../utils/APIError');
+const { uploadImage, deleteImage, getImageUrl } = require("../services/imageKit");
 
+const sharp = require("sharp");
 
 const signUp = async (req, res) => {
     const user = await UserService.signUp(req.body);
@@ -137,5 +139,59 @@ const changePassword = async (req, res) => {
 
   res.status(200).json({ message: "Password changed successfully" });
 };
+const uploadProfilePicture = async (req, res) => {
+  if (!req.file) return res.status(400).json({ message: "No file uploaded" });
 
-module.exports = { signUp, signIn, getAllUsers, getUserById, updateUserById, deleteUserById, forgotPassword, resetPassword, changePassword };
+  const user = await User.findById(req.user.userId);
+
+  if (user.profilePicture?.fileId) {
+    await deleteImage(user.profilePicture.fileId);
+  }
+
+  // ضغط الصورة قبل الرفع
+  const compressedBuffer = await sharp(req.file.buffer)
+    .resize(500, 500, { fit: "inside" })
+    .webp({ quality: 80 })
+    .toBuffer();
+
+  const result = await uploadImage(
+    { ...req.file, buffer: compressedBuffer },
+    "profiles",
+    `user_${req.user.userId}_${Date.now()}`
+  );
+
+  // thumbnail باستخدام ImageKit transformations
+  const uploadedImage = {
+    full: result.url,
+    thumb: getImageUrl({
+    path: result.filePath,
+    transformations: [{ width: 150, height: 150, crop: "maintain_ratio" }]
+    }),
+    fileId: result.fileId,
+    filePath: result.filePath
+  };
+
+  user.profilePicture = uploadedImage;
+  await user.save();
+
+  res.status(200).json({
+    message: "Profile picture uploaded successfully",
+    profilePicture: user.profilePicture
+  });
+};
+
+
+const deleteProfilePicture = async (req, res) => {
+  const user = await User.findById(req.user.userId);
+
+  if (!user.profilePicture?.fileId) return res.status(404).json({ message: "No profile picture to delete" });
+
+  await deleteImage(user.profilePicture.fileId);
+
+  user.profilePicture = undefined;
+  await user.save();
+
+  res.status(200).json({ message: "Profile picture deleted successfully" });
+};
+
+module.exports = { signUp, signIn, getAllUsers, getUserById, updateUserById, deleteUserById, forgotPassword, resetPassword,changePassword,uploadProfilePicture,deleteProfilePicture };

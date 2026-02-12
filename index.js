@@ -28,7 +28,7 @@ app.use(sanitizeMongoInput);
 app.use(xss());
 app.use(hpp());
 app.use(rateLimiter);
-app.use(express.static("public"));
+//p.use(express.static("public"));
 
 
 
@@ -42,7 +42,6 @@ app.use(errorHandler);
 
 
 const PORT = Number(process.env.PORT) || 5000;
-
 app.listen(PORT, () => {
     mongoose.connect(`${process.env.MONGO_URI}/${process.env.DB_NAME}`)
         .then(() => {

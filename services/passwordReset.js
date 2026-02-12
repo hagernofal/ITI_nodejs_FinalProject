@@ -3,7 +3,6 @@ const bcrypt = require("bcrypt");
 const User = require("../models/users");
 
 const generateResetToken = () => {
-  // Generate secure random token (hex string)
   return crypto.randomBytes(32).toString("hex");
 };
 
@@ -14,7 +13,7 @@ const saveResetToken = async (userId, token) => {
     passwordResetToken: hashedToken,
     passwordResetExpires: expires
   });
-  return token; // return plain token for email link
+  return token; 
 };
 
 const verifyResetToken = async (token) => {

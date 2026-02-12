@@ -1,5 +1,4 @@
 const APIError = require('../utils/APIError');
-
 module.exports = (err, req, res, next) => {
     console.error("Error:", err.stack);
 

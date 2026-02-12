@@ -12,7 +12,17 @@ const postSchema = new mongoose.Schema(
         },
         tags: { type: [String], default: [] },
         published: { type: Boolean, default: false },
-        likes: { type: Number, default: 0 }
+        likes: { type: Number, default: 0 },
+        images: [
+    {
+        url: String,
+        fileId: String,
+        filePath: String,
+        full: String,
+    thumb: String,
+    }
+]
+
     },
     { timestamps: true }
 );
